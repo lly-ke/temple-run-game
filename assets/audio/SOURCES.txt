@@ -1,0 +1,20 @@
+Sound effects used by 神庙逃亡
+
+These clips are for this local game. Do not redistribute the raw files.
+
+Mixkit Sound Effects Free License
+https://mixkit.co/license/#sfxFree
+footsteps_stones.wav  Mixkit 1270  Footsteps on stones loop
+
+Sonniss #GameAudioGDC bundles, royalty-free for games
+https://sonniss.com/gdc-bundle-license/
+coin.wav              GDC 2026  Cinematic Sound Design  Foley Coin Flip Single Fast
+jump.wav              GDC 2026  Epic Stock Media  cloth canvas bag slide
+land.wav              GDC 2017  Tovusound  rocks sneaker jump land, one landing
+slide.wav             GDC 2017  SoundBits  body drag on a farm lane
+lane.wav              GDC 2026  Cinematic Sound Design  Woosh Debris
+hit.wav               GDC 2026  Epic Stock Media  combat punch impact
+fall.wav              GDC 2015  Soundopolis  splash dive
+start.wav             GDC 2026  Cinematic Sound Design  Woosh Debris
+ambience_wind.wav     GDC 2026  Epic Stock Media  jungle night birds and bugs loop
+ambience_water.wav    GDC 2015  Soundopolis  rainforest waterfall

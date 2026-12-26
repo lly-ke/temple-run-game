@@ -1,0 +1,13 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Imported translations generated from CSV
+*.translation
+
+# Export outputs
+/export/*
+!/export/.gdignore
+
+# macOS
+.DS_Store
