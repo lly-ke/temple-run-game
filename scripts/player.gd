@@ -21,6 +21,9 @@ var anim: AnimationPlayer
 var stand_shape: CollisionShape3D
 var slide_shape: CollisionShape3D
 var playing := false
+var queued_lane := 0
+var queued_jump := false
+var queued_slide := false
 
 
 func setup(run_rules, run_state: Dictionary) -> void:
@@ -34,6 +37,18 @@ func setup(run_rules, run_state: Dictionary) -> void:
 func start_running() -> void:
 	playing = true
 	_play("Man_Run", true)
+
+
+func queue_lane(direction: int) -> void:
+	queued_lane = direction
+
+
+func queue_jump() -> void:
+	queued_jump = true
+
+
+func queue_slide() -> void:
+	queued_slide = true
 
 
 func reset_to_start() -> void:
@@ -56,19 +71,27 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var lane_before := int(run.lane)
+	var lane_step := queued_lane
+	queued_lane = 0
 	if Input.is_action_just_pressed("lane_left"):
-		rules.move_lane(run, -1)
+		lane_step = -1
 	if Input.is_action_just_pressed("lane_right"):
-		rules.move_lane(run, 1)
+		lane_step = 1
+	if lane_step != 0:
+		rules.move_lane(run, lane_step)
 	if int(run.lane) != lane_before:
 		lane_changed.emit()
 
 	var on_floor := is_on_floor()
-	if on_floor and Input.is_action_just_pressed("jump") and not sliding:
+	var want_jump := queued_jump or Input.is_action_just_pressed("jump")
+	var want_slide := queued_slide or Input.is_action_just_pressed("slide")
+	queued_jump = false
+	queued_slide = false
+	if on_floor and want_jump and not sliding:
 		velocity.y = JUMP_VELOCITY
 		_play("Man_RunningJump", false)
 		jumped.emit()
-	elif on_floor and Input.is_action_just_pressed("slide") and velocity.y <= 0.1:
+	elif on_floor and want_slide and velocity.y <= 0.1:
 		sliding = true
 		slide_left = SLIDE_TIME
 		_set_slide_collision(true)

@@ -5,6 +5,10 @@ const TrackScript := preload("res://scripts/track.gd")
 const PlayerScript := preload("res://scripts/player.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const AudioScript := preload("res://scripts/audio.gd")
+const SMALL_WINDOW_PIXELS := 1440 * 810
+const LARGE_WINDOW_3D_PIXELS := 1920.0 * 1080.0
+const RENDER_LOD := 7.0
+const MIN_LARGE_WINDOW_SCALE := 0.5
 
 var rules = RunRules.new()
 var run: Dictionary
@@ -15,6 +19,9 @@ var hud
 var audio
 var state := "title"
 var seed_value := 17
+var _touch_active := false
+var _touch_swiped := false
+var _touch_start := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -27,13 +34,49 @@ func _ready() -> void:
 	_build_hud()
 	_build_audio()
 	player.reset_to_start()
+	_set_audio_muted(false)
 	hud.show_title()
+	hud.set_touch_controls(OS.has_feature("web") or DisplayServer.is_touchscreen_available())
+	hud.touch_pause.connect(_on_touch_pause)
+	get_viewport().size_changed.connect(_fit_screen)
+	_fit_screen()
+
+
+func _fit_screen() -> void:
+	var win := get_window().size
+	var portrait := win.y > win.x
+	var base := Vector2i(720, 1280) if portrait else Vector2i(1280, 720)
+	if get_window().content_scale_size != base:
+		get_window().content_scale_size = base
+	if hud:
+		hud.fit_to_view(get_viewport().get_visible_rect().size)
+	_fit_render_scale()
+
+
+func _fit_render_scale() -> void:
+	var win := get_window().size
+	var pixels := float(maxi(1, win.x * win.y))
+	var scale := 1.0
+	if pixels > float(SMALL_WINDOW_PIXELS):
+		scale = clampf(sqrt(LARGE_WINDOW_3D_PIXELS / pixels), MIN_LARGE_WINDOW_SCALE, 1.0)
+	var mode := Viewport.SCALING_3D_MODE_BILINEAR
+	if scale < 0.999:
+		mode = Viewport.SCALING_3D_MODE_FSR
+	var viewport := get_viewport()
+	if not is_equal_approx(viewport.scaling_3d_scale, scale):
+		viewport.scaling_3d_scale = scale
+	if viewport.scaling_3d_mode != mode:
+		viewport.scaling_3d_mode = mode
+	if not is_equal_approx(viewport.mesh_lod_threshold, RENDER_LOD):
+		viewport.mesh_lod_threshold = RENDER_LOD
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		if state == "running":
 			_pause_run()
+	elif what == NOTIFICATION_WM_SIZE_CHANGED:
+		_fit_screen()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -48,6 +91,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif state == "paused" and event.is_action_pressed("start_run"):
 		_resume_run()
 		get_viewport().set_input_as_handled()
+	elif event is InputEventScreenTouch:
+		_handle_touch(event)
+	elif event is InputEventScreenDrag:
+		_handle_drag(event)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION:
+		_handle_pointer(event.position, event.pressed)
+	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+		_handle_pointer_drag(event.position)
 
 
 func _process(delta: float) -> void:
@@ -68,6 +119,75 @@ func _process(delta: float) -> void:
 		hud.show_running(int(run.score), int(run.coins), float(run.distance))
 
 
+func _handle_touch(event: InputEventScreenTouch) -> void:
+	_handle_pointer(event.position, event.pressed)
+
+
+func _handle_drag(event: InputEventScreenDrag) -> void:
+	_handle_pointer_drag(event.position)
+
+
+func _handle_pointer(pos: Vector2, pressed: bool) -> void:
+	if pressed:
+		_touch_active = true
+		_touch_swiped = false
+		_touch_start = pos
+		return
+	if not _touch_active:
+		return
+	_touch_active = false
+	if _touch_swiped:
+		return
+	_handle_tap()
+
+
+func _handle_pointer_drag(pos: Vector2) -> void:
+	if not _touch_active or _touch_swiped or state != "running":
+		return
+	var delta := pos - _touch_start
+	var threshold := maxf(48.0, get_viewport().get_visible_rect().size.x * 0.06)
+	if delta.length() < threshold:
+		return
+	_touch_swiped = true
+	if absf(delta.x) > absf(delta.y):
+		_on_touch_lane(-1 if delta.x < 0.0 else 1)
+	elif delta.y < 0.0:
+		_on_touch_jump()
+	else:
+		_on_touch_slide()
+
+
+func _handle_tap() -> void:
+	if state == "title":
+		_begin_run()
+	elif state == "paused":
+		_resume_run()
+	elif state == "dead":
+		get_tree().reload_current_scene()
+
+
+func _on_touch_lane(direction: int) -> void:
+	if state == "running" and player:
+		player.queue_lane(direction)
+
+
+func _on_touch_jump() -> void:
+	if state == "running" and player:
+		player.queue_jump()
+
+
+func _on_touch_slide() -> void:
+	if state == "running" and player:
+		player.queue_slide()
+
+
+func _on_touch_pause() -> void:
+	if state == "running":
+		_pause_run()
+	elif state == "paused":
+		_resume_run()
+
+
 func _begin_run() -> void:
 	state = "running"
 	player.start_running()
@@ -82,6 +202,7 @@ func _pause_run() -> void:
 	get_tree().paused = true
 	if audio:
 		audio.set_running(false)
+	_set_audio_muted(true)
 	if hud:
 		hud.show_paused(int(run.score), int(run.coins), float(run.distance))
 
@@ -91,8 +212,15 @@ func _resume_run() -> void:
 		return
 	state = "running"
 	get_tree().paused = false
+	_set_audio_muted(false)
 	if hud:
 		hud.show_running(int(run.score), int(run.coins), float(run.distance))
+
+
+func _set_audio_muted(muted: bool) -> void:
+	var master := AudioServer.get_bus_index("Master")
+	if master >= 0:
+		AudioServer.set_bus_mute(master, muted)
 
 
 func _on_player_died(reason: String) -> void:
@@ -179,6 +307,7 @@ func _build_camera() -> void:
 
 func _build_hud() -> void:
 	hud = HudScript.new()
+	hud.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(hud)
 
 

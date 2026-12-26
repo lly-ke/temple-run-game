@@ -22,9 +22,14 @@ func _run() -> void:
 		_finish()
 		return
 
+	var master := AudioServer.get_bus_index("Master")
+	_expect(master >= 0, "Master audio bus should exist")
+	_expect(not AudioServer.is_bus_mute(master), "title screen should keep game audio unmuted")
+
 	await _tap(KEY_ESCAPE)
 	_expect(main.state == "title", "Esc on the title screen should leave the title screen alone")
 	_expect(not paused, "Esc on the title screen should not pause the tree")
+	_expect(not AudioServer.is_bus_mute(master), "Esc on the title screen should not mute game audio")
 
 	await _tap(KEY_SPACE)
 	_expect(main.state == "running", "Space should start the run")
@@ -34,13 +39,16 @@ func _run() -> void:
 	await _tap(KEY_ESCAPE)
 	_expect(main.state == "paused", "Esc during a run should pause the game")
 	_expect(paused, "Esc during a run should pause the scene tree")
+	_expect(AudioServer.is_bus_mute(master), "pause should mute background audio")
 	await _wait_seconds(0.35)
 	_expect(is_equal_approx(float(main.run.distance), distance_before), "distance should freeze while paused")
 	_expect(main.player.playing, "pause should keep the current run alive")
+	_expect(AudioServer.is_bus_mute(master), "background audio should stay muted while paused")
 
 	await _tap(KEY_ESCAPE)
 	_expect(main.state == "running", "Esc again should resume the run")
 	_expect(not paused, "Esc again should unpause the scene tree")
+	_expect(not AudioServer.is_bus_mute(master), "resume should unmute background audio")
 	await _wait_seconds(0.25)
 	_expect(float(main.run.distance) > distance_before + 0.4, "distance should advance again after resume")
 
@@ -49,6 +57,7 @@ func _run() -> void:
 	await process_frame
 	_expect(main.state == "paused", "switching away from the game should pause the run")
 	_expect(paused, "switching away from the game should pause the scene tree")
+	_expect(AudioServer.is_bus_mute(master), "switching away should mute background audio")
 	await _wait_seconds(0.35)
 	_expect(is_equal_approx(float(main.run.distance), distance_before), "distance should freeze after switching away")
 
@@ -60,6 +69,7 @@ func _run() -> void:
 	await _tap(KEY_SPACE)
 	_expect(main.state == "running", "Space should resume a paused run")
 	_expect(not paused, "Space should unpause the scene tree")
+	_expect(not AudioServer.is_bus_mute(master), "resuming after switching away should unmute background audio")
 
 	_finish()
 

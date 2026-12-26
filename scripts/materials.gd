@@ -29,12 +29,11 @@ static func pbr(folder: String, uv_scale: float, wet: float = 0.0) -> StandardMa
 
 static func gold() -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.76, 0.28)
-	mat.metallic = 1.0
-	mat.roughness = 0.28
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.72, 0.22)
-	mat.emission_energy_multiplier = 0.35
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.0, 0.68, 0.08)
+	mat.metallic = 0.0
+	mat.roughness = 0.45
+	mat.emission_enabled = false
 	return mat
 
 

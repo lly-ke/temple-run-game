@@ -1,6 +1,7 @@
 extends Node3D
 
 const Materials := preload("res://scripts/materials.gd")
+const Scenery := preload("res://scripts/scenery.gd")
 const KEEP_BEHIND := 1
 const KEEP_AHEAD := 4
 
@@ -10,6 +11,7 @@ var segments := {}
 var props := {}
 var coin_scene_mat: StandardMaterial3D
 var temple: Node3D
+var _side_leaf_mat: StandardMaterial3D
 
 
 func setup(run_rules, run_seed: int) -> void:
@@ -19,6 +21,7 @@ func setup(run_rules, run_seed: int) -> void:
 	_load_props()
 	_spawn_temple()
 	_spawn_start_plaza()
+	Scenery.spawn_plaza(self, props, seed_value)
 	_spawn_water()
 	ensure_around(0.0)
 
@@ -40,26 +43,57 @@ func ensure_around(distance: float) -> void:
 func spin_coins(delta: float) -> void:
 	for coin in get_tree().get_nodes_in_group("coin"):
 		if coin is Node3D and coin.visible:
-			coin.rotate_y(delta * 3.2)
+			coin.rotate_z(delta * 2.6)
 
 
 func _load_props() -> void:
 	var names := {
 		"fern": "fern.glb",
+		"fern_b": "fern_b.glb",
+		"fern_c": "fern_c.glb",
 		"anthurium": "anthurium.glb",
+		"anthurium_b": "anthurium_b.glb",
 		"calathea": "calathea.glb",
+		"calathea_b": "calathea_b.glb",
 		"shrub": "shrub.glb",
+		"shrub_b": "shrub_b.glb",
+		"shrub_c": "shrub_c.glb",
+		"shrub_d": "shrub_d.glb",
+		"shrub_e": "shrub_e.glb",
+		"shrub_f": "shrub_f.glb",
+		"shrub_g": "shrub_g.glb",
+		"bush_a": "bush_a.glb",
+		"bush_b": "bush_b.glb",
+		"flower_a": "flower_a.glb",
+		"weed": "weed.glb",
+		"grass_a": "grass_a.glb",
+		"grass_b": "grass_b.glb",
+		"moss": "moss.glb",
+		"moss_b": "moss_b.glb",
+		"moss_tall": "moss_tall.glb",
 		"pachira_bark": "pachira_bark.glb",
 		"pachira_leaves": "pachira_leaves.glb",
-		"tree_a": "tree_island_a.glb",
-		"tree_b": "tree_island_b.glb",
-		"tree_c": "tree_small.glb",
+		"tree_island_a": "tree_island_a.glb",
+		"tree_island_b": "tree_island_b.glb",
+		"tree_small": "tree_small.glb",
+		"tree_island_c": "tree_island_c.glb",
 		"rock_a": "rock_a.glb",
 		"rock_b": "rock_b.glb",
 		"rock_c": "rock_c.glb",
 		"rock_d": "rock_d.glb",
+		"rock_e": "rock_e.glb",
+		"rock_f": "rock_f.glb",
+		"rock_g": "rock_g.glb",
+		"rock_h": "rock_h.glb",
+		"boulder": "boulder.glb",
+		"rocks_g": "rocks_g.glb",
 		"rock_face": "rock_face.glb",
+		"rock_face_b": "rock_face_b.glb",
 		"roots": "roots.glb",
+		"roots_b": "roots_b.glb",
+		"stump": "stump.glb",
+		"stump_b": "stump_b.glb",
+		"dead_trunk": "dead_trunk.glb",
 		"coin": "coin.glb",
 		"torch": "torch.glb",
 	}
@@ -85,6 +119,16 @@ func _spawn_start_plaza() -> void:
 	var cobble := Materials.pbr("cobblestone_floor_04", 2.2, 0.4)
 	_solid_box(self, Vector3(16.5, 0.5, 16.0), Vector3(0.0, -0.28, 7.2), stone)
 	_solid_box(self, Vector3(4.2, 0.36, 8.0), Vector3(0.0, -0.18, 3.2), cobble)
+	var leaves := _side_leaves()
+	_visual_box(self, Vector3(6.1, 0.08, 16.0), Vector3(-5.15, -0.01, 7.2), leaves)
+	_visual_box(self, Vector3(6.1, 0.08, 16.0), Vector3(5.15, -0.01, 7.2), leaves)
+
+
+func _side_leaves() -> StandardMaterial3D:
+	if _side_leaf_mat == null:
+		_side_leaf_mat = Materials.pbr("forest_leaves_02", 1.7).duplicate() as StandardMaterial3D
+		_side_leaf_mat.albedo_color = Color(0.86, 0.98, 0.78)
+	return _side_leaf_mat
 
 
 func _spawn_water() -> void:
@@ -108,9 +152,7 @@ func _spawn_segment(index: int) -> void:
 
 	var cobble := Materials.pbr("cobblestone_floor_04", 2.4, 0.55)
 	var stone := Materials.pbr("stone_wall_05", 1.4, 0.12)
-	var leaves := Materials.pbr("forest_leaves_02", 3.0)
-	var mud := Materials.pbr("mud_forest", 2.6)
-	var rock := Materials.pbr("mossy_rock", 1.6, 0.08)
+	var leaves := _side_leaves()
 	var wood := Materials.pbr("wood_planks", 1.2)
 
 	var length: float = rules.SEGMENT_LENGTH
@@ -125,10 +167,8 @@ func _spawn_segment(index: int) -> void:
 
 	_solid_box(root, Vector3(0.28, 0.34, length), Vector3(-1.95, 0.05, -length * 0.5), stone)
 	_solid_box(root, Vector3(0.28, 0.34, length), Vector3(1.95, 0.05, -length * 0.5), stone)
-	_solid_box(root, Vector3(5.2, 0.5, length), Vector3(-4.7, -0.42, -length * 0.5), leaves)
-	_solid_box(root, Vector3(5.2, 0.5, length), Vector3(4.7, -0.42, -length * 0.5), mud)
-	_solid_box(root, Vector3(3.4, 4.2, length), Vector3(-8.4, -2.3, -length * 0.5), rock)
-	_solid_box(root, Vector3(3.4, 4.2, length), Vector3(8.4, -2.3, -length * 0.5), rock)
+	_solid_box(root, Vector3(11.2, 0.5, length), Vector3(-7.5, -0.42, -length * 0.5), leaves)
+	_solid_box(root, Vector3(11.2, 0.5, length), Vector3(7.5, -0.42, -length * 0.5), leaves)
 
 	for hazard in data.hazards:
 		_spawn_hazard(root, hazard, stone, wood)
@@ -136,7 +176,7 @@ func _spawn_segment(index: int) -> void:
 		_spawn_coin(root, coin)
 	_spawn_torch(root, -2.35, -3.2)
 	_spawn_torch(root, 2.35, -11.4)
-	_spawn_scenery(root, index)
+	Scenery.spawn_segment(root, props, seed_value, index)
 
 
 func _spawn_hazard(root: Node3D, hazard: Dictionary, stone: Material, wood: Material) -> void:
@@ -160,22 +200,23 @@ func _spawn_hazard(root: Node3D, hazard: Dictionary, stone: Material, wood: Mate
 func _spawn_coin(root: Node3D, coin: Dictionary) -> void:
 	var area := Area3D.new()
 	area.add_to_group("coin")
-	area.position = Vector3(rules.lane_x(int(coin.lane)), 0.72, -float(coin.z))
+	area.position = Vector3(rules.lane_x(int(coin.lane)), 0.92, -float(coin.z))
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
-	sphere.radius = 0.38
+	sphere.radius = 0.24
 	shape.shape = sphere
 	area.add_child(shape)
 	if props.has("coin"):
 		var model: Node3D = props.coin.instantiate()
-		model.scale = Vector3.ONE * 1.15
+		# The struck coin is authored at 3 cm and already faces the runner.
+		model.scale = Vector3.ONE * (0.42 / 0.03)
 		_set_shadows(model, false)
 		area.add_child(model)
 	else:
 		var mesh := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.16
-		cyl.bottom_radius = 0.16
+		cyl.top_radius = 0.21
+		cyl.bottom_radius = 0.21
 		cyl.height = 0.04
 		mesh.mesh = cyl
 		mesh.rotation_degrees = Vector3(90.0, 0.0, 0.0)
@@ -248,27 +289,6 @@ func _mesh_top(node: Node, token: String) -> float:
 	return top
 
 
-func _spawn_scenery(root: Node3D, index: int) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("scenery:%d:%d" % [seed_value, index])
-	var trees := ["tree_a", "tree_b", "tree_c"]
-	var plants := ["fern", "anthurium", "calathea", "shrub"]
-	var rocks := ["rock_a", "rock_b", "rock_c", "rock_d"]
-	for side in [-1.0, 1.0]:
-		_instance(root, trees[rng.randi_range(0, trees.size() - 1)], Vector3(side * rng.randf_range(5.4, 7.2), -0.2, -rng.randf_range(2.0, 14.0)), rng.randf_range(0.9, 1.25), rng.randf() * TAU)
-		_instance(root, plants[rng.randi_range(0, plants.size() - 1)], Vector3(side * rng.randf_range(3.1, 4.2), -0.15, -rng.randf_range(1.0, 15.0)), rng.randf_range(1.15, 1.7), rng.randf() * TAU)
-		_instance(root, plants[rng.randi_range(0, plants.size() - 1)], Vector3(side * rng.randf_range(3.3, 4.6), -0.15, -rng.randf_range(1.0, 15.0)), rng.randf_range(1.0, 1.5), rng.randf() * TAU)
-		if rng.randf() > 0.35:
-			_instance(root, rocks[rng.randi_range(0, rocks.size() - 1)], Vector3(side * rng.randf_range(3.6, 5.4), -0.45, -rng.randf_range(1.0, 15.0)), rng.randf_range(0.7, 1.05), rng.randf() * TAU)
-		if index % 2 == 0:
-			_instance(root, "rock_face", Vector3(side * 9.4, -3.2, -8.0), rng.randf_range(1.1, 1.4), side * 0.8)
-		if index % 3 == 1:
-			_instance(root, "pachira_bark", Vector3(side * 4.8, -0.2, -7.5), 1.15, rng.randf() * TAU)
-			_instance(root, "pachira_leaves", Vector3(side * 4.8, -0.2, -7.5), 1.15, rng.randf() * TAU)
-		if index % 4 == 2:
-			_instance(root, "roots", Vector3(side * 4.4, -0.25, -10.0), 0.7, rng.randf() * TAU)
-
-
 func _set_shadows(node: Node, enabled: bool) -> void:
 	if node is GeometryInstance3D:
 		(node as GeometryInstance3D).cast_shadow = (
@@ -294,19 +314,6 @@ func _hide_named(node: Node, token: String) -> void:
 		(node as Node3D).visible = false
 	for child in node.get_children():
 		_hide_named(child, token)
-
-
-func _instance(root: Node3D, key: String, pos: Vector3, scale: float, yaw: float) -> void:
-	if not props.has(key):
-		return
-	var node: Node3D = props[key].instantiate()
-	node.position = pos
-	node.scale = Vector3.ONE * scale
-	node.rotation.y = yaw
-	var keep_shadow := key.begins_with("tree_") or key == "rock_face"
-	_set_shadows(node, keep_shadow)
-	_set_visibility(node, 64.0)
-	root.add_child(node)
 
 
 func _hazard_area(kind: String, size: Vector3, pos: Vector3) -> Area3D:

@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cadbxf85u3eqb"
-path.s3tc="res://.godot/imported/pachira_leaves_pachira_aquatica_01_leaves_diff-pachira_aquatica_01_leaves_alpha.png-c00271b29519bce93a87b4d383a77850.s3tc.ctex"
-path.etc2="res://.godot/imported/pachira_leaves_pachira_aquatica_01_leaves_diff-pachira_aquatica_01_leaves_alpha.png-c00271b29519bce93a87b4d383a77850.etc2.ctex"
+path="res://.godot/imported/pachira_leaves_pachira_aquatica_01_leaves_diff-pachira_aquatica_01_leaves_alpha.png-c00271b29519bce93a87b4d383a77850.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "6e0a98a3e9091d1f8633a6d75c51bce6"
@@ -16,15 +14,15 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/pachira_leaves_pachira_aquatica_01_leaves_diff-pachira_aquatica_01_leaves_alpha.png"
-dest_files=["res://.godot/imported/pachira_leaves_pachira_aquatica_01_leaves_diff-pachira_aquatica_01_leaves_alpha.png-c00271b29519bce93a87b4d383a77850.s3tc.ctex", "res://.godot/imported/pachira_leaves_pachira_aquatica_01_leaves_diff-pachira_aquatica_01_leaves_alpha.png-c00271b29519bce93a87b4d383a77850.etc2.ctex"]
+dest_files=["res://.godot/imported/pachira_leaves_pachira_aquatica_01_leaves_diff-pachira_aquatica_01_leaves_alpha.png-c00271b29519bce93a87b4d383a77850.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

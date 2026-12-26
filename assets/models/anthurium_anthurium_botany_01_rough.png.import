@@ -3,11 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://u1oq71j2bpqa"
-path.s3tc="res://.godot/imported/anthurium_anthurium_botany_01_rough.png-cbc1e6f0edc652565f7969f3a80c5dbc.s3tc.ctex"
-path.etc2="res://.godot/imported/anthurium_anthurium_botany_01_rough.png-cbc1e6f0edc652565f7969f3a80c5dbc.etc2.ctex"
+path="res://.godot/imported/anthurium_anthurium_botany_01_rough.png-cbc1e6f0edc652565f7969f3a80c5dbc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
 "md5": "42dd621935a42080321f4a364754fb5f"
@@ -16,15 +14,15 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/anthurium_anthurium_botany_01_rough.png"
-dest_files=["res://.godot/imported/anthurium_anthurium_botany_01_rough.png-cbc1e6f0edc652565f7969f3a80c5dbc.s3tc.ctex", "res://.godot/imported/anthurium_anthurium_botany_01_rough.png-cbc1e6f0edc652565f7969f3a80c5dbc.etc2.ctex"]
+dest_files=["res://.godot/imported/anthurium_anthurium_botany_01_rough.png-cbc1e6f0edc652565f7969f3a80c5dbc.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
