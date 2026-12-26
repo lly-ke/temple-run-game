@@ -200,18 +200,52 @@ func _spawn_torch(root: Node3D, x: float, z: float) -> void:
 	light.distance_fade_enabled = true
 	light.distance_fade_begin = 22.0
 	light.distance_fade_length = 8.0
-	light.position = Vector3(0.0, 1.7, 0.0)
+	var bowl_top := 0.76
+	if holder.get_child_count() > 0:
+		var measured := _mesh_top(holder, "Bowl")
+		if measured > 0.4:
+			bowl_top = measured
+	light.position = Vector3(0.0, bowl_top + 0.28, 0.0)
 	holder.add_child(light)
-	var flame := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.09
-	sphere.height = 0.22
-	flame.mesh = sphere
-	flame.material_override = Materials.flame()
-	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	flame.position = Vector3(0.0, 1.72, 0.0)
-	holder.add_child(flame)
+	holder.add_child(_make_flame(bowl_top))
 	_set_shadows(holder, false)
+
+
+func _make_flame(bowl_top: float) -> Node3D:
+	var flame := Node3D.new()
+	flame.name = "TorchFlame"
+	flame.add_to_group("torch_flame")
+	var height := 0.58
+	var width := 0.26
+	flame.position = Vector3(0.0, bowl_top + height * 0.5, 0.0)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/torch_flame.gdshader")
+	mat.set_shader_parameter("phase", randf() * TAU)
+	for yaw in [0.0, 90.0]:
+		var card := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(width, height)
+		card.mesh = quad
+		card.material_override = mat
+		card.rotation_degrees = Vector3(0.0, yaw, 0.0)
+		card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		flame.add_child(card)
+	return flame
+
+
+func _mesh_top(node: Node, token: String) -> float:
+	var top := -INF
+	if node is MeshInstance3D and str(node.name).contains(token):
+		var mesh_node := node as MeshInstance3D
+		var box := mesh_node.transform * mesh_node.get_aabb()
+		var parent := mesh_node.get_parent()
+		while parent is Node3D and parent != node:
+			box = (parent as Node3D).transform * box
+			parent = parent.get_parent()
+		top = box.position.y + box.size.y
+	for child in node.get_children():
+		top = max(top, _mesh_top(child, token))
+	return top
 
 
 func _spawn_scenery(root: Node3D, index: int) -> void:

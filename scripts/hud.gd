@@ -4,12 +4,15 @@ var title: Label
 var hint: Label
 var stats: Label
 var banner: Label
-var font: SystemFont
+var font: Font
 
 
 func _ready() -> void:
-	font = SystemFont.new()
-	font.font_names = PackedStringArray(["PingFang SC", "Hiragino Sans GB", "Heiti SC", "STHeiti"])
+	font = load("res://assets/fonts/NotoSansSC-Regular.otf")
+	if font == null:
+		var system_font := SystemFont.new()
+		system_font.font_names = PackedStringArray(["PingFang SC", "Hiragino Sans GB", "Heiti SC", "STHeiti"])
+		font = system_font
 	title = _label(42, Vector2(0, 36))
 	hint = _label(20, Vector2(0, 620))
 	stats = _label(22, Vector2(28, 24))
